@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ثانوية جيل الغد للبنات</title>
+<style>
+/* ====================== CSS ====================== */
+* { box-sizing: border-box; }
+body { font-family: "Cairo", Arial, sans-serif; background: linear-gradient(180deg,#f6fbff,#eef7ff); margin: 0; padding: 0; direction: rtl; }
+header { background: linear-gradient(90deg,#6e3aa8,#2a4d9b); color: #fff; padding: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.08);}
+header .brand { display:flex; align-items:center; gap:12px; justify-content:center; }
+header .brand img { width:50px; height:50px; }
+header .brand h1 { margin:0; font-size:20px; }
+header .brand p { margin:3px 0 0; opacity:0.95; font-size:13px; }
+/* الفورم */
+main { display:grid; grid-template-columns:360px 1fr; gap:20px; padding:22px; }
+.form-container { background:#fff; padding:18px; border-radius:12px; box-shadow:0 8px 26px rgba(0,0,0,0.06); border-top:4px solid #6e3aa8;}
+.form-container h2 { text-align:center; margin-top:0; color:#2a4d9b; }
+.form-container label { display:block; margin:10px 0 6px; font-weight:600; }
+.form-container input, .form-container select { width:100%; padding:9px; border-radius:8px; border:1px solid #d6d6d6; font-size:14px; }
+.form-container input[readonly] { background:#f5f5f8; cursor:not-allowed; }
+.form-container button { width:100%; padding:11px; margin-top:10px; border-radius:8px; border:none; background:#6e3aa8; color:#fff; font-size:15px; cursor:pointer; }
+button.ghost { background:transparent; color:#6e3aa8; border:1px solid #e6dbf0; }
+/* الجدول */
+.table-container { padding:6px 12px; }
+table { width:100%; border-collapse:collapse; background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 8px 26px rgba(0,0,0,0.06);}
+thead { background:#6e3aa8; color:#fff; }
+th, td { padding:10px; text-align:center; border-bottom:1px solid #f1f1f1; font-size:14px; }
+tr:nth-child(even) td { background:#fbfdff; }
+tr:hover td { background:#f3f7ff; }
+.action-btn { padding:6px 10px; border-radius:6px; border:none; margin:2px; cursor:pointer; font-size:13px; }
+.edit-btn { background:#3498db; color:#fff; }
+.delete-btn { background:#e74c3c; color:#fff; }
+.paid-check { display:inline-block; background:#27ae60; color:#fff; padding:6px 8px; border-radius:6px; font-weight:700; }
+footer { background:#2c3e50; color:#fff; text-align:center; padding:12px; margin-top:18px; }
+/* overlay شاشة الدخول */
+#loginOverlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background: rgba(10,10,20,0.45); z-index:9999; }
+.login-box { background:#fff; padding:26px; border-radius:12px; width:320px; box-shadow:0 10px 30px rgba(0,0,0,0.25); text-align:center; }
+.login-box .logo { width:64px; height:64px; margin-bottom:8px; opacity:0.95; }
+.login-box h2 { margin:8px 0 10px; color:#2a4d9b; }
+.login-box input { width:100%; padding:10px; margin-bottom:12px; border-radius:8px; border:1px solid #ccc; text-align:center; font-size:16px; }
+.login-box button { width:100%; padding:10px; background:#2a4d9b; color:#fff; border:none; border-radius:8px; cursor:pointer; }
+.login-box .hint { margin-top:10px; font-size:13px; color:#666; }
+@media (max-width:920px){ main{grid-template-columns:1fr; padding:14px;} .form-container{order:2;} .table-container{order:1;} }
+</style>
+</head>
+<body>
+<!-- شاشة الدخول -->
+<div id="loginOverlay">
+  <div class="login-box">
+    <img src="https://cdn-icons-png.flaticon.com/512/2907/2907251.png" class="logo">
+    <h2>أدخل الرمز السري</h2>
+    <input id="loginPassword" type="password" inputmode="numeric" placeholder="الرمز السري">
+    <button id="loginBtn">دخول</button>
+    <p class="hint">ادخل الرمز المخصص للإدارة (مثال: 9999)</p>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+<header>
+  <div class="brand">
+    <img src="https://cdn-icons-png.flaticon.com/512/2907/2907251.png">
+    <div>
+      <h1>🎓 ثانوية جيل الغد للبنات</h1>
+      <p>منظومة تسجيل الطالبات الجدد - إدارة مالية مبسطة</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<aside class="form-container">
+  <h2>📝 تسجيل / تعديل طالبة</h2>
+  <label>اسم الطالبة:</label><input id="name" type="text" placeholder="أدخل اسم الطالبة">
+  <label>رقم ولي الأمر:</label><input id="guardian" type="tel" placeholder="أدخل رقم ولي الأمر">
+  <label>العمر:</label>
+  <select id="age">
+    <option value="">-- اختر العمر --</option>
+    <option value="16">16</option>
+    <option value="17">17</option>
+    <option value="18">18</option>
+  </select>
+  <label>الصف:</label>
+  <select id="grade">
+    <option value="">-- اختر الصف --</option>
+    <option value="أولى ثانوي">أولى ثانوي</option>
+    <option value="ثانية ثانوي">ثانية ثانوي</option>
+    <option value="ثالثة ثانوي">ثالثة ثانوي</option>
+  </select>
+  <label>طريقة الدفع:</label>
+  <select id="paymentType">
+    <option value="">-- اختر الطريقة --</option>
+    <option value="كاش">كاش</option>
+    <option value="شيك">شيك</option>
+  </select>
+  <label>القيمة الكلية:</label><input id="total" type="number" value="1200" readonly>
+  <label>المدفوع:</label><input id="paid" type="number" value="0" min="0">
+  <button id="saveBtn">✅ تسجيل الطالبة</button>
+  <button id="resetBtn" class="ghost">إعادة</button>
+</aside>
+
+<section class="table-container">
+  <table id="studentsTable">
+    <thead>
+      <tr>
+        <th>📌 الرقم</th><th>👤 الإسم</th><th>📞 ولي الأمر</th><th>🎂 العمر</th><th>🏫 الصف</th><th>💳 الدفع</th><th>⚙️ الإجراءات</th><th>حالة الدفع</th><th>الكلية</th><th>المدفوع</th><th>الباقي</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</section>
+</main>
+<footer>© 2025 ثانوية جيل الغد للبنات - جميع الحقوق محفوظة</footer>
+</div>
+
+<script>
+/* ====================== JS ====================== */
+const TOTAL_FEE = 1200;
+let editingRow = null;
+
+document.getElementById('loginBtn').onclick = handleLogin;
+document.getElementById('loginPassword').addEventListener('keydown', e => { if(e.key==='Enter') handleLogin(); });
+document.getElementById('saveBtn').onclick = saveStudent;
+document.getElementById('resetBtn').onclick = resetForm;
+
+function handleLogin() {
+  const val = document.getElementById('loginPassword').value.trim();
+  if(val==='9999'){ document.getElementById('loginOverlay').style.display='none'; document.getElementById('app').style.display='block'; $('name').focus(); }
+  else{ alert('⚠️ الرمز السري غير صحيح.'); $('loginPassword').value=''; $('loginPassword').focus(); }
+}
+function $(id){ return document.getElementById(id); }
+
+function saveStudent() {
+  const name=$('name').value.trim(), guardian=$('guardian').value.trim(), age=$('age').value, grade=$('grade').value, paymentType=$('paymentType').value;
+  let paidNum = Number($('paid').value)||0, remaining=Math.max(0,TOTAL_FEE-paidNum);
+  if(!name||!guardian||!age||!grade||!paymentType){ alert('⚠️ أكمل جميع البيانات'); return; }
+  if(!['16','17','18'].includes(age)) { alert('⚠️ العمر يجب أن يكون 16 أو 17 أو 18'); return; }
+
+  if(editingRow){
+    editingRow.cells[1].innerText=name; editingRow.cells[2].innerText=guardian;
+    editingRow.cells[3].innerText=age; editingRow.cells[4].innerText=grade;
+    editingRow.cells[5].innerText=paymentType;
+    editingRow.cells[7].innerHTML=(paidNum>=TOTAL_FEE)?'<span class="paid-check">✔️ مكتملة</span>':'';
+    editingRow.cells[8].innerText=TOTAL_FEE+' د.ل';
+    editingRow.cells[9].innerText=paidNum+' د.ل';
+    editingRow.cells[10].innerText=remaining+' د.ل';
+    editingRow=null; $('saveBtn').innerText='✅ تسجيل الطالبة';
+  } else {
+    const tbody=document.querySelector('#studentsTable tbody');
+    const row=tbody.insertRow();
+    row.insertCell(0).innerText='';
+    row.insertCell(1).innerText=name; row.insertCell(2).innerText=guardian;
+    row.insertCell(3).innerText=age; row.insertCell(4).innerText=grade;
+    row.insertCell(5).innerText=paymentType;
+    const actions=row.insertCell(6);
+    actions.innerHTML=`<button class="action-btn edit-btn" onclick="startEdit(this)">✏️ تعديل</button>
+    <button class="action-btn delete-btn" onclick="deleteStudent(this)">🗑️ حذف</button>`;
+    const status=row.insertCell(7);
+    status.innerHTML=(paidNum>=TOTAL_FEE)?'<span class="paid-check">✔️ مكتملة</span>':'';
+    row.insertCell(8).innerText=TOTAL_FEE+' د.ل';
+    row.insertCell(9).innerText=paidNum+' د.ل';
+    row.insertCell(10).innerText=remaining+' د.ل';
+  }
+  refreshNumbers(); resetForm();
+}
+
+function startEdit(btn){
+  const row=btn.closest('tr'); editingRow=row;
+  $('name').value=row.cells[1].innerText;
+  $('guardian').value=row.cells[2].innerText;
+  $('age').value=row.cells[3].innerText;
+  $('grade').value=row.cells[4].innerText;
+  $('paymentType').value=row.cells[5].innerText;
+  $('paid').value=Number(row.cells[9].innerText.replace(/[^\d]/g,''))||0;
+  $('total').value=TOTAL_FEE;
+  $('saveBtn').innerText='💾 حفظ التعديل'; $('name').focus();
+}
+
+function deleteStudent(btn){
+  if(!confirm('هل أنت متأكد من حذف الطالبة؟')) return;
+  const row=btn.closest('tr'); if(editingRow===row){ editingRow=null; $('saveBtn').innerText='✅ تسجيل الطالبة'; resetForm(); }
+  row.remove(); refreshNumbers();
+}
+
+function resetForm(){ $('name').value=''; $('guardian').value=''; $('age').value=''; $('grade').value=''; $('paymentType').value=''; $('paid').value=0; $('total').value=TOTAL_FEE; editingRow=null; $('saveBtn').innerText='✅ تسجيل الطالبة'; }
+
+function refreshNumbers(){ document.querySelectorAll('#studentsTable tbody tr').forEach((r,i)=>{r.cells[0].innerText=i+1;}); }
+
+/* === تذكير نصي وهمي (لن يظهر SMS حقيقي) === */
+function remindParents() {
+  const rows = document.querySelectorAll('#studentsTable tbody tr');
+  const today = new Date().getMonth(); // مثال: الشهر الحالي
+  if([0,4,8].includes(today)){ // 3 مرات بالسنة: يناير، مايو، سبتمبر
+    rows.forEach(r=>{
+      const guardian=r.cells[2].innerText;
+      const name=r.cells[1].innerText;
+      alert(`📩 تذكير للولي: ${guardian}\nالطالبة: ${name}\nتذكير بالدفع السنوي`);
+    });
+  }
+}
+// استدعاء التذكير عند فتح الصفحة
+setTimeout(remindParents, 2000);
+</script>
+</body>
+</html>
